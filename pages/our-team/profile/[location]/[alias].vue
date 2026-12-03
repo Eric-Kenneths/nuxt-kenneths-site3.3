@@ -73,6 +73,9 @@
                     <p class="text-lg md:text-xl" itemprop="workLocation">
                         {{ technician.locationDescription }}
                     </p>
+                    <p v-if="location==='new-albany' && technician.otherLocationCode !== ''" class="text-orange-600">
+                        (From 1/4/2027 - 5/1/2027 {{ technician.emalias }} will be at our {{ technician.otherLocationDescription }} location)
+                    </p>
                 </section>
 
                 <GoldLine />
@@ -258,7 +261,9 @@ const { data: profileData, error } = await useFetch(profileUrl, {
             htmlTitle: '',
             htmlMetaDescription: '',
             technicianCode: '',
-            locationCode: ''
+            locationCode: '',
+            otherLocationCode: '',
+            otherLocationDescription: ''
         }
     })
 });
@@ -276,7 +281,9 @@ const profile = computed(() => profileData.value ?? {
         htmlTitle: '',
         htmlMetaDescription: '',
         technicianCode: '',
-        locationCode: ''
+        locationCode: '',
+        otherLocationCode: '',
+        otherLocationDescription: ''
     }
 });
 
@@ -296,7 +303,9 @@ const technician = computed(() => {
         htmlTitle: normalizeText(raw.htmlTitle),
         htmlMetaDescription: normalizeText(raw.htmlMetaDescription),
         technicianCode: normalizeText(raw.technicianCode),
-        locationCode: normalizeText(raw.locationCode)
+        locationCode: normalizeText(raw.locationCode),
+        otherLocationCode: normalizeText(raw.otherLocationCode),
+        otherLocationDescription: normalizeText(raw.otherLocationDescription)
     };
 });
 

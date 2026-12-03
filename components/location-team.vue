@@ -17,6 +17,12 @@
         optionLabel="description"
         class="md:text-xl w-full md:w-56"
       />
+
+      <div v-if="title==='Our Team At New Albany' && (technicianType === 'nail' || technicianType === 'spa')" class="pt-2 px-5 md:px-10 text-center mx-auto md:w-[800px]">
+        <p class="text-lg font-light text-orange-600 normal-case">
+          <span class="font-bold">NEW ALBANY SPA REMODELING NOTICE</span><br>Beginning January 4, 2027, our New Albany Spa will be undergoing a remodel. During this time, our spa technicians will be working at other locations.<br><span class="font-bold">Our hair salon will remain OPEN!</span>
+        </p>
+      </div>
     </div>
 
 <!-- Team Grid (Hair, Nail, Spa) -->

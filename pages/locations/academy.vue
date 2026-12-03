@@ -152,7 +152,7 @@ let locationData = {
     zipCode: '43220',
     bookingText: 'Book Now →',
     bookingQuery: '',
-    directionsUrl: 'https://maps.google.com/?q=5151+Reed+Rd+Suite+110B,+Columbus,+OH+43220'
+    directionsUrl: 'https://maps.app.goo.gl/PJhNUgqLHxHQHgJ48'
 }
 
 dataGlobal.sideBarVisible = false;

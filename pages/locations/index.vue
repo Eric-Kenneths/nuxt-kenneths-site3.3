@@ -77,8 +77,11 @@
             <div class="order-2 lg:order-1 space-y-8">
                 <div v-for="location in locations" :key="location.slug" class="overflow-hidden pb-4">
                     <!-- Location Image -->
-                    <img :src="location.image" :alt="`${location.name} location`"
-                        class="w-full h-70 md:h-100 object-cover" />
+                    <a :href="`/locations/${location.slug}`" class="block"
+                        :aria-label="`Kenneth's ${location.longName} location page`">
+                        <img :src="location.image" :alt="`${location.name} location`"
+                            class="w-full h-70 md:h-100 object-cover" />
+                    </a>
 
                     <h2 class="text-4xl uppercase mt-3">{{ location.header }}</h2>
 
@@ -498,7 +501,7 @@ const locations = [
         center: 'Avery Square Center',
         street: '7056 Hospital Drive',
         cityStateZip: 'Dublin, OH 43016',
-        directionsLink: 'https://maps.google.com/?q=7056+Hospital+Dr,+Dublin,+OH+43016',
+        directionsLink: 'https://maps.app.goo.gl/dEgkZRXD1x5WVeug8',
         image: '/images/locations/dublin-full.webp',
         slug: 'dublin',
         pinX: 13,
@@ -515,7 +518,7 @@ const locations = [
         center: 'Parkway Center North',
         street: '1582 Stringtown Rd',
         cityStateZip: 'Grove City, OH 43123',
-        directionsLink: 'https://maps.google.com/?q=1582+Stringtown+Rd,+Grove+City,+OH+43123',
+        directionsLink: 'https://maps.app.goo.gl/ji8ozt25HvavoWS68',
         image: '/images/locations/grove-city-full.webp',
         slug: 'grove-city',
         pinX: 40.5,
@@ -532,7 +535,7 @@ const locations = [
         center: 'TruePointe Center',
         street: '4525 Wathen Dr',
         cityStateZip: 'Hilliard, OH 43026',
-        directionsLink: 'https://maps.google.com/?q=4525+Wathen+Dr,+Hilliard,+OH+43026',
+        directionsLink: 'https://maps.app.goo.gl/DjWYJC1nPkUHe2DfA',
         image: '/images/locations/hilliard-full.webp',
         slug: 'hilliard',
         pinX: 24,
@@ -549,7 +552,7 @@ const locations = [
         center: 'New Albany Square',
         street: '4942 Morse Rd',
         cityStateZip: 'Columbus, OH 43230',
-        directionsLink: 'https://maps.google.com/?q=4942+Morse+Rd,+Gahanna,+OH+43230',
+        directionsLink: 'https://maps.app.goo.gl/4vorL17WkbQksheq6',
         image: '/images/locations/new-albany-full.webp',
         slug: 'new-albany',
         pinX: 77,
@@ -566,7 +569,7 @@ const locations = [
         center: 'Taylor Square Center',
         street: '2865 Taylor Road SW',
         cityStateZip: 'Reynoldsburg, OH 43068',
-        directionsLink: 'https://maps.google.com/?q=2865+Taylor+Rd+SW,+Reynoldsburg,+OH+43068',
+        directionsLink: 'https://maps.app.goo.gl/igxrRK5bMsok3b1P6',
         image: '/images/locations/reynoldsburg-full.webp',
         slug: 'pickerington',
         pinX: 92.5,
@@ -583,7 +586,7 @@ const locations = [
         center: 'Oak Creek Center',
         street: '1305 Cameron Ave',
         cityStateZip: 'Lewis Center, OH 43035',
-        directionsLink: 'https://maps.google.com/?q=1305+Cameron+Ave,+Lewis+Center,+OH+43035',
+        directionsLink: 'https://maps.app.goo.gl/VMM78VNQdqCKnjq57',
         image: '/images/locations/polaris-full.webp',
         slug: 'polaris',
         pinX: 47,
@@ -600,7 +603,7 @@ const locations = [
         center: 'Powell Crossing Center',
         street: '9868 Brewster Ln',
         cityStateZip: 'Powell, OH 43065',
-        directionsLink: 'https://maps.google.com/?q=9868+Brewster+Ln,+Powell,+OH+43065',
+        directionsLink: 'https://maps.app.goo.gl/gS5EPmv3KMheyNdq5',
         image: '/images/locations/powell-full.webp',
         slug: 'powell',
         pinX: 27,
@@ -617,7 +620,7 @@ const locations = [
         center: 'Kingsdale Shopping Center',
         street: '3134 Kingsdale Center',
         cityStateZip: 'Upper Arlington, OH 43221',
-        directionsLink: 'https://maps.google.com/?q=3134+Kingsdale,+Upper+Arlington,+OH+43221',
+        directionsLink: 'https://maps.app.goo.gl/cuRurNu2cewhGT1k6',
         image: '/images/locations/upper-arlington-full.webp',
         slug: 'upper-arlington',
         pinX: 39,
@@ -634,7 +637,7 @@ const locations = [
         center: 'Northridge Center',
         street: '726 N State St',
         cityStateZip: 'Westerville, OH 43082',
-        directionsLink: 'https://maps.google.com/?q=726+North+State+St,+Westerville,+OH+43082',
+        directionsLink: 'https://maps.app.goo.gl/W3S5BmJqB3JtbVv5A',
         image: '/images/locations/westerville-full.webp',
         slug: 'westerville',
         pinX: 64,
@@ -651,7 +654,7 @@ const locations = [
         center: 'Academy Salon',
         street: '5151 Reed Road, Suite 110 B',
         cityStateZip: 'Columbus, OH 43220',
-        directionsLink: 'https://maps.google.com/?q=5151+Reed+Rd+Suite+110B,+Columbus,+OH+43220',
+        directionsLink: 'https://maps.app.goo.gl/PJhNUgqLHxHQHgJ48',
         image: '/images/locations/academy-full.webp',
         slug: 'academy',
         pinX: 33,

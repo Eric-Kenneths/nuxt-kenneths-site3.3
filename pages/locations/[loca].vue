@@ -15,7 +15,7 @@
                     Meet us at the Spa Bar
                 </p>
                 <p class="k-para-text md:w-[50%] mt-4 mx-auto">
-                    Our new Spa Bar is open at the Polaris location! The Spa Bar combines luxury, community, and curated
+                    Our new Spa Bar is open at the <span v-if="state.location.locationCode==='PL'">Polaris</span><span v-if="state.location.locationCode==='MR'">Hilliard</span> location! The Spa Bar combines luxury, community, and curated
                     wellness into a modern spa and social space. Visit us with your friends for a fun outing or stop by
                     solo for a self-care recharge.
                 </p>

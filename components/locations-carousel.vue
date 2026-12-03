@@ -35,10 +35,13 @@
                     class="snap-start shrink-0 w-[82%] xs:w-[70%] sm:w-[55%] md:w-[40%] lg:w-[32%] xl:w-[24%]">
                     <article class="h-full overflow-hidden focus-within:ring-2 focus-within:ring-p-primary-500">
                         <div class="relative">
-                            <img :src="loc.image" :alt="`${loc.name} exterior`"
-                                class="block h-90 md:h-110 w-full object-cover" loading="lazy" />
+                            <a :href="`/locations/${loc.slug}`" class="block"
+                                :aria-label="`Kenneth's ${loc.name} location page`">
+                                <img :src="loc.image" :alt="`${loc.name} exterior`"
+                                    class="block h-90 md:h-110 w-full object-cover" loading="lazy" />
+                            </a>
                             <span
-                                class="absolute top-3 left-3 inline-flex items-center rounded-full bg-white/95 px-3 py-1 text-xs font-medium shadow">
+                                class="pointer-events-none absolute top-3 left-3 inline-flex items-center rounded-full bg-white/95 px-3 py-1 text-xs font-medium shadow">
                                 {{ idx + 1 }} / {{ items.length }}
                             </span>
                         </div>
@@ -95,6 +98,7 @@ if (heading !== undefined) {
 const items = [
     {
         locationCode: 'AV',
+        slug: 'dublin',
         name: 'Dublin',
         street: '7056 Hospital Drive',
         cityStateZip: 'Dublin, OH 43016',
@@ -102,6 +106,7 @@ const items = [
     },
         {
         locationCode: 'GR',
+        slug: 'grove-city',
         name: 'Grove City',
         street: '1582 Stringtown Rd',
         cityStateZip: 'Grove City, OH 43123',
@@ -109,6 +114,7 @@ const items = [
     },
     {
         locationCode: 'MR',
+        slug: 'hilliard',
         name: 'Hilliard',
         street: '4525 Wathen Dr',
         cityStateZip: 'Hilliard, OH 43026',
@@ -116,6 +122,7 @@ const items = [
     },
     {
         locationCode: 'NG',
+        slug: 'new-albany',
         name: 'New Albany',
         street: '4942 Morse Rd',
         cityStateZip: 'Columbus, OH 43230',
@@ -123,6 +130,7 @@ const items = [
     },
     {
         locationCode: 'TS',
+        slug: 'pickerington',
         name: 'Pickerington',
         street: '2865 Taylor Road SW',
         cityStateZip: 'Reynoldsburg, OH 43068',
@@ -130,6 +138,7 @@ const items = [
     },
     {
         locationCode: 'PL',
+        slug: 'polaris',
         name: 'Polaris',
         street: '1305 Cameron Ave',
         cityStateZip: 'Lewis Center, OH 43035',
@@ -137,6 +146,7 @@ const items = [
     },
     {
         locationCode: 'PW',
+        slug: 'powell',
         name: 'Powell',
         street: '9868 Brewster Ln',
         cityStateZip: 'Powell, OH 43065',
@@ -144,6 +154,7 @@ const items = [
     },
     {
         locationCode: 'KD',
+        slug: 'upper-arlington',
         name: 'Upper Arlington',
         street: '3134 Kingsdale Center',
         cityStateZip: 'Upper Arlington, OH 43221',
@@ -151,6 +162,7 @@ const items = [
     },
     {
         locationCode: 'WS',
+        slug: 'westerville',
         name: 'Westerville',
         street: '726 N State St',
         cityStateZip: 'Westerville, OH 43082',
@@ -158,6 +170,7 @@ const items = [
     },
     {
         locationCode: 'AT',
+        slug: 'academy',
         name: 'Academy',
         street: '5151 Reed Road, Suite 110 B',
         cityStateZip: 'Columbus, OH 43220',
