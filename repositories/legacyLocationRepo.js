@@ -14,5 +14,14 @@ export function legacyLocationRepo() {
     )
   }
 
-  return { getLocation }
+  // Returns { techniciansOtherLocationViewModels: [{ employeeAlias, locationDescription }] }.
+  async function getTechniciansOtherLocation(baseLocationCode) {
+    return await apiRequest(
+      `${baseUrl}/TechniciansOtherLocation/${encodeURIComponent(String(baseLocationCode).trim())}`,
+      { method: 'GET' },
+      'legacyLocationRepo.getTechniciansOtherLocation',
+    )
+  }
+
+  return { getLocation, getTechniciansOtherLocation }
 }

@@ -19,6 +19,10 @@
                         <div v-if="isMillRun" class="mb-2">
                             {{ millRunMoveMessage }}
                         </div>
+                        <div v-if="isNewAlbany" class="mb-2 text-yellow-200">
+                            <div class="text-lg normal-case"><span class="font-bold">NEW ALBANY SPA REMODELING NOTICE</span><br>Beginning January 4, 2027, our New Albany Spa will be undergoing a remodel. During this time, our spa technicians will be working at other locations.<br><span class="font-bold">Our hair salon will remain OPEN!</span></div>
+                            <div class="cursor-pointer underline text-lg normal-case" @click="showTechniciansOtherLocation('NG')">Click to find your spa technician.</div>
+                        </div>
 
                         <a :href="locationData.directionsUrl" target="_blank" class="cursor-pointer underline">
                             <span :class="{ 'whitespace-pre-line': isMillRun }">
@@ -49,11 +53,15 @@
                 <BookNowButton class="hover:text-primary-700 k-section-link underline underline-offset-4 transition rounded py-3 inline-block mt-2 font-bold" :query="locationData.bookingQuery">{{ locationData.bookingText }}</BookNowButton>
             </div>
         </div>
+        <TechniciansOtherLocation />
     </section>
 </template>
 
 <script setup>
 import { computed } from 'vue';
+import { useTechniciansOtherLocationStore } from '@/stores/location/techniciansOtherLocationStore';
+
+const techniciansStore = useTechniciansOtherLocationStore();
 
 const props = defineProps({
     locationData: {
@@ -61,6 +69,10 @@ const props = defineProps({
         required: true
     }
 });
+
+const isNewAlbany = computed(() =>
+    props.locationData?.locationCode?.trim().toUpperCase() === 'NG'
+);
 
 const isMillRun = computed(() =>
     props.locationData?.locationCode?.trim().toUpperCase() === 'MR'
@@ -83,6 +95,14 @@ const displayAddress = computed(() => {
 
     return addressLines.value.slice(1).join('\n');
 });
+
+async function showTechniciansOtherLocation(locationCode) {
+    try {
+        await techniciansStore.show(locationCode);
+    } catch {
+        // Dialog stays closed; the notice itself still says technicians are at other locations.
+    }
+}
 </script>
 
 <style scoped></style>
