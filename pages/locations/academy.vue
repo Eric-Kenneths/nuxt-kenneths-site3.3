@@ -136,6 +136,7 @@
 <script setup>
 import { appGlobal } from '~/composables/appGlobal';
 import { dataGlobal } from '~/composables/dataGlobal';
+import { useLocationDirectionsStore } from '~/stores/location/locationDirectionsStore';
 let locationCode = 'AT';
 
 //Map and Address section
@@ -178,6 +179,12 @@ const { data: employeeList, error } = await useFetch(url);
 
 // Neighborhood (geo stack) pages linked from the stack section
 const locationStackPages = await useLocationStackPages('academy');
+
+// Directions link from Salon-API-10; the hard-coded URL above is the fallback.
+// useAsyncData keeps a failure from breaking the page.
+const directionsStore = useLocationDirectionsStore();
+await useAsyncData(`directions-${locationCode}`, () => directionsStore.loadDirections(locationCode));
+locationData.directionsUrl = directionsStore.directionsUrlFor(locationCode) || locationData.directionsUrl;
 
 state.employees.manager = employeeList.value.listSocialMediaByLocationForWebViewModels.filter(employee => employee.positionId === 4 || employee.positionId === 5 ||
     employee.positionId === 6 || employee.positionId === 113000003);

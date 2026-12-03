@@ -91,6 +91,7 @@
 
 <script setup>
 import { appGlobal } from '~/composables/appGlobal';
+import { useLocationDirectionsStore } from '~/stores/location/locationDirectionsStore';
 const { convertDateToApiString } = useDateFunctions();
 const { filterAbbreviateName } = useFilters();
 const { throwError } = useResponse();
@@ -179,6 +180,10 @@ state.location = employeeList.value.locationAddressViewModel;
 // Neighborhood (geo stack) pages linked from the stack section
 const locationStackPages = await useLocationStackPages(loca);
 
+// Directions link from Salon-API-10. useAsyncData keeps a failure from breaking the page.
+const directionsStore = useLocationDirectionsStore();
+await useAsyncData(`directions-${locationParam}`, () => directionsStore.loadDirections(locationParam));
+
 //Team Member section
 let technicianTypes = [];
 
@@ -211,7 +216,8 @@ let locationData = {
     bookingText: state.location.bookingText,
     latitude: state.location.latitude,
     longitude: state.location.longitude,
-    directionsUrl: state.location.directionsUrl,
+    // Salon-API-10 first; the legacy value is the fallback when no URL is loaded for the location.
+    directionsUrl: directionsStore.directionsUrlFor(locationParam) || state.location.directionsUrl,
     bookingQuery: 'fl=' + locationParam
 }
 
