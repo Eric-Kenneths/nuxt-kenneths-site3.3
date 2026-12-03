@@ -47,7 +47,7 @@
 
       <!-- Row 2 (transparent) -->
       <div class="bg-transparent  transition-transform duration-200 ease-out"
-        :class="row2Hidden ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100 [& _a]: pointer - events - auto[& _button]: pointer - events - auto'">
+        :class="row2Hidden ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100 [&_a]:pointer-events-auto [&_button]:pointer-events-auto'">
         <div
           class="mx-auto max-w-[1600px] px-4 pt-3  lg:pt-8 flex justify-center space-x-8 items-center text-primary-100">
           <!-- Navigation Links: Only on desktop (lg+) LEFT SIDE -->
