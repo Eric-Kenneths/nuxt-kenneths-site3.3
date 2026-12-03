@@ -7,7 +7,7 @@
             <!-- PAGE TITLE -->
             <div class="flex items-center justify-center space-x-6 pt-3 pb-3 lg:pt-5 lg:pb-5">
                 <h1 class="text-4xl lg:text-6xl text-primary-900 font-thin uppercase">
-                    Delivery Method
+                    Shipping Information
                 </h1>
             </div>
 
@@ -15,7 +15,7 @@
                 <!-- FORM -->
                 <div class="lg:col-span-8">
                     <!-- DELIVERY METHOD -->
-                    <section class="mb-8 border border-primary-900 bg-primary-100 px-5 py-6 lg:px-10 lg:py-8 shadow-sm">
+                    <!-- <section class="mb-8 border border-primary-900 bg-primary-100 px-5 py-6 lg:px-10 lg:py-8 shadow-sm">
                         <h2 class="text-center text-xl lg:text-2xl font-semibold uppercase mb-4">
                             Select Your Delivery Method
                         </h2>
@@ -33,7 +33,7 @@
                                 <span class="font-semibold uppercase">Free Pick Up</span>
                             </label>
                         </div>
-                    </section>
+                    </section> -->
 
                     <!-- DELIVERY FORM -->
                     <section v-if="state.deliveryMethod === 'deliver'"
