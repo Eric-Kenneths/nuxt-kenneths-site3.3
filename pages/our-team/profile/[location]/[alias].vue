@@ -73,7 +73,7 @@
                     <p class="text-lg md:text-xl" itemprop="workLocation">
                         {{ technician.locationDescription }}
                     </p>
-                    <p v-if="location==='new-albany' && technician.otherLocationCode !== ''" class="text-orange-600">
+                    <p v-if="location==='new-albany' && technician.otherLocationDescription !== ''" class="text-orange-600">
                         (From 1/4/2027 - 5/1/2027 {{ technician.emalias }} will be at our {{ technician.otherLocationDescription }} location)
                     </p>
                 </section>
@@ -174,6 +174,7 @@
 import { computed } from 'vue'
 import { appGlobal } from '~/composables/appGlobal';
 import { useLocalStorage } from '~/composables/useLocalStorage';
+import { useTeamMemberProfileStore } from '~/stores/team/teamMemberProfileStore';
 
 const route = useRoute();
 const router = useRouter();
@@ -243,56 +244,37 @@ function stripQueryString(value) {
     return value.replace(/\?.*$/, '').trim();
 }
 
-const profileUrl = computed(() =>
-    appGlobal.apiBaseUrl + '/khsds/TechnicianProfile/' + location.value + '/' + alias.value
+// Profile and reviews come from Salon-API-10. The remodel note (other location) still comes from
+// the legacy TechniciansOtherLocation call, and only for New Albany.
+const profileStore = useTeamMemberProfileStore();
+
+const { data: profileLookup } = await useAsyncData(
+    `team-member-profile-${location.value}-${alias.value}`,
+    async () => {
+        if (!locationParam.value || !alias.value) {
+            return { notFound: true };
+        }
+        try {
+            await profileStore.loadProfile(
+                locationParam.value,
+                alias.value,
+                location.value === 'new-albany' ? 'NG' : ''
+            );
+        } catch (error) {
+            if (error.status === 404 || error.status === 400) {
+                return { notFound: true };
+            }
+            throw error;
+        }
+        return { notFound: false };
+    }
 );
 
-const { data: profileData, error } = await useFetch(profileUrl, {
-    default: () => ({
-        technicianProfileViewModel: {
-            emalias: '',
-            technicianTypeDescription: '',
-            photoName: '',
-            instagramUserName: null,
-            locationDescription: '',
-            bioDescription: '',
-            htmlReview: null,
-            ownershipInActionText: null,
-            htmlTitle: '',
-            htmlMetaDescription: '',
-            technicianCode: '',
-            locationCode: '',
-            otherLocationCode: '',
-            otherLocationDescription: ''
-        }
-    })
-});
-
-const profile = computed(() => profileData.value ?? {
-    technicianProfileViewModel: {
-        emalias: '',
-        technicianTypeDescription: '',
-        photoName: '',
-        instagramUserName: null,
-        locationDescription: '',
-        bioDescription: '',
-        htmlReview: null,
-        ownershipInActionText: null,
-        htmlTitle: '',
-        htmlMetaDescription: '',
-        technicianCode: '',
-        locationCode: '',
-        otherLocationCode: '',
-        otherLocationDescription: ''
-    }
-});
-
 const technician = computed(() => {
-    const raw = profile.value?.technicianProfileViewModel || {};
+    const raw = profileStore.profile || {};
 
     return {
-        ...raw,
-        emalias: normalizeText(raw.emalias),
+        emalias: normalizeText(raw.nickName),
         technicianTypeDescription: normalizeText(raw.technicianTypeDescription),
         photoName: stripQueryString(raw.photoName),
         instagramUserName: raw.instagramUserName ? normalizeText(raw.instagramUserName) : null,
@@ -302,16 +284,15 @@ const technician = computed(() => {
         ownershipInActionText: raw.ownershipInActionText ? normalizeHtmlContent(raw.ownershipInActionText) : null,
         htmlTitle: normalizeText(raw.htmlTitle),
         htmlMetaDescription: normalizeText(raw.htmlMetaDescription),
-        technicianCode: normalizeText(raw.technicianCode),
+        employeeCode: normalizeText(raw.employeeCode),
         locationCode: normalizeText(raw.locationCode),
-        otherLocationCode: normalizeText(raw.otherLocationCode),
-        otherLocationDescription: normalizeText(raw.otherLocationDescription)
+        otherLocationDescription: normalizeText(profileStore.otherLocationDescription)
     };
 });
 
 const { throwError } = useResponse();
 
-if (error.value || !technician.value.emalias) {
+if (profileLookup.value?.notFound || !technician.value.emalias) {
     throwError(404, `Technician profile "${alias.value}" not found`);
 }
 
@@ -329,23 +310,13 @@ if (employeeList.value) {
     state.location = employeeList.value.locationAddressViewModel || {};
 }
 
-const reviewsUrl = computed(() =>
-    appGlobal.apiBaseUrl + '/khsds/SocialReviews/' + technician.value.technicianCode + '/4.5/3'
-);
-
-const { data: socialReviewsData } = technician.value.technicianCode
-    ? await useFetch(reviewsUrl, {
-        default: () => ({ socialReviewViewModels: [] })
-    })
-    : { data: ref({ socialReviewViewModels: [] }) };
-
 // Drop any row missing real content (e.g. a star-only Google review with no
 // written text, or no reviewer name) before it ever reaches the slider or the
 // JSON-LD — otherwise it would render/publish as an empty review. What's left
 // after filtering is capped at 3 — belt-and-suspenders in case the route
 // param is ever bypassed — so the count always matches what's actually shown.
 const technicianReviews = computed(() =>
-    (socialReviewsData.value?.socialReviewViewModels || [])
+    (profileStore.reviews || [])
         .filter((r) => r.reviewComment?.trim() && r.reviewer?.trim())
         .slice(0, 3)
 );
@@ -506,7 +477,7 @@ const jsonLDString = computed(() => {
                             "@type": "Person",
                             "name": r.reviewer
                         },
-                        "datePublished": r.createDttm,
+                        "datePublished": r.reviewCreatedUtc,
                         "reviewBody": r.reviewComment,
                         "reviewRating": {
                             "@type": "Rating",
@@ -685,11 +656,12 @@ useHead({
     ]
 })
 
-// Preset booking codes; Zenoti does not read these yet.
+// Preset booking codes; Zenoti does not read these yet. Salon has no technician codes, so t= now
+// carries the employee code.
 const bookingQuery = computed(
     () =>
         'd=DFV&t=' +
-        technician.value.technicianCode +
+        technician.value.employeeCode +
         '&l=' +
         technician.value.locationCode +
         '&bps=y'
