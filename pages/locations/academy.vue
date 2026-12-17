@@ -43,10 +43,10 @@
 
     <location-map-address :locationData="locationData" />
 
-    <location-hours-services :hours="hours" :locationCode="locationCode" />
+    <location-hours-services :hours="hours" :locationCode="page.locationCode" />
 
-    <testimonial-section :reviews="locationReviews" :rating="state.socialRating?.rating"
-        :review-count="state.socialRating?.reviews" :review-url="state.socialRating?.gmbUrl" />
+    <testimonial-section :reviews="reviews" :rating="page.rating?.rating"
+        :review-count="page.rating?.reviews" :review-url="page.rating?.gmbUrl" />
 
     <section class="grid grid-cols-1 md:grid-cols-2 bg-primary-900">
         <!-- Left column -->
@@ -107,7 +107,7 @@
 
     <location-image-grid :images="images" />
 
-    <faq-section :faq-data="faqData" />
+    <faq-section :faq-data="faqs" />
 
     <section class="hair-quiz-section py-8 px-4 bg-primary-500 text-primary-900 full">
         <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-top">
@@ -127,349 +127,27 @@
         </div>
     </section>
 
-    <location-stack-section stackText="What We Love About Our Area"
-        stackUrl="/locations/academy/whetstone-park-of-roses"
-        imageUrl="/images/locations/academy/academy-hair-salon-area.webp" :stackPages="locationStackPages" />
+    <location-stack-section :stackText="page.stackText"
+        :stackUrl="page.stackUrl"
+        :imageUrl="page.stackImageUrl" :stackPages="locationStackPages" />
 
 </template>
 
 <script setup>
-import { appGlobal } from '~/composables/appGlobal';
 import { dataGlobal } from '~/composables/dataGlobal';
-import { useLocationDirectionsStore } from '~/stores/location/locationDirectionsStore';
-let locationCode = 'AT';
-
-//Map and Address section
-const base = "https://www.google.com/maps/embed";
-const params = "!1m18!1m12!1m3!1d3053.5699065806048!2d-83.06969088465748!3d40.0626980850186!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88388d77a396e8d5%3A0x186a1c8e07e705b6!2sKenneth&#39;s+Hair+Salons+%26+Day+Spas!5e0!3m2!1sen!2sus!4v1533581631961"
-const mapUrl = `${base}?pb=${encodeURIComponent(params)}`;
-
-let locationData = {
-    mapUrl: mapUrl,
-    center: '5151 Reed Road',
-    address: 'Suite 110B',
-    city: 'Columbus',
-    state: 'OH',
-    zipCode: '43220',
-    bookingText: 'Book Now →',
-    bookingQuery: '',
-    directionsUrl: 'https://maps.app.goo.gl/PJhNUgqLHxHQHgJ48'
-}
+import { filterDisplayHours } from '~/filters/locationHours';
 
 dataGlobal.sideBarVisible = false;
 
-const { convertDateToApiString } = useDateFunctions();
-const { filterAbbreviateName } = useFilters();
+const { page, reviews, locationData, images, faqs } = await useLocationPage('academy');
 
-const state = reactive({
-    employees: {
-        manager: [],
-        desk: [],
-        hair: [],
-        nail: [],
-        spa: []
-    },
-    socialRating: {},
-    location: {}
-});
+const hours = filterDisplayHours(page.hours);
 
-const url = appGlobal.apiBaseUrl + '/employees/SocialMedia/ForWeb/AT'
-
-const { data: employeeList, error } = await useFetch(url);
+// The Academy shows the street as the heading and the suite on the address line.
+useLocationPageSeo({ page, reviews, faqs, streetAddress: `${page.centerLabel} ${page.address}` });
 
 // Neighborhood (geo stack) pages linked from the stack section
 const locationStackPages = await useLocationStackPages('academy');
-
-// Directions link from Salon-API-10; the hard-coded URL above is the fallback.
-// useAsyncData keeps a failure from breaking the page.
-const directionsStore = useLocationDirectionsStore();
-await useAsyncData(`directions-${locationCode}`, () => directionsStore.loadDirections(locationCode));
-locationData.directionsUrl = directionsStore.directionsUrlFor(locationCode) || locationData.directionsUrl;
-
-state.employees.manager = employeeList.value.listSocialMediaByLocationForWebViewModels.filter(employee => employee.positionId === 4 || employee.positionId === 5 ||
-    employee.positionId === 6 || employee.positionId === 113000003);
-
-state.employees.desk = employeeList.value.listSocialMediaByLocationForWebViewModels.filter(employee => employee.positionId === 8 || employee.positionId === 113000004);
-
-state.employees.hair = employeeList.value.listSocialMediaByLocationForWebViewModels.filter(employee => employee.positionId === 26);
-
-state.employees.nail = employeeList.value.listSocialMediaByLocationForWebViewModels.filter(employee => employee.positionId === 34);
-
-state.employees.spa = employeeList.value.listSocialMediaByLocationForWebViewModels.filter(employee => employee.positionId === 33 || employee.positionId === 35 ||
-    employee.positionId === 43);
-
-state.socialRating = employeeList.value.socialRatingViewModel;
-
-// Reviews shown on the page AND published as Review structured data. One list feeds both,
-// so the markup always matches what visitors can see. Rows without text or a name are dropped.
-const locationReviews = (state.socialRating?.socialReviews || [])
-    .filter(review => review.reviewComment?.trim() && review.reviewer?.trim());
-
-//Hours and Location Services
-let hours = [
-    {
-        dow: 'Monday',
-        hours: '8:00am - 7:30pm'
-    },
-    {
-        dow: 'Tuesday',
-        hours: '9:30am - 7:30pm'
-    },
-    {
-        dow: 'Wednesday',
-        hours: '9:30am - 7:30pm'
-    },
-    {
-        dow: 'Thursday',
-        hours: '9:30am - 7:30pm'
-    },
-    {
-        dow: 'Friday',
-        hours: '9:30am - 7:30pm'
-    },
-    {
-        dow: 'Saturday',
-        hours: '8:30am - 4:00pm'
-    },
-    {
-        dow: 'Sunday',
-        hours: 'Closed'
-    }
-]
-
-//Image Grid section
-let images = [
-    {
-        url: '/images/locations/academy/hands-on-hair-coloring.webp',
-        alt: 'Haircut and Coloring training at our Academy Salon'
-    },
-    {
-        url: '/images/locations/academy/seminar-training.webp',
-        alt: 'Seminars and Training for our Academy Salon'
-    },
-    {
-        url: '/images/locations/academy/academy-team-members.webp',
-        alt: 'Team Members Learning Together'
-    },
-    {
-        url: '/images/locations/academy/executive-team-focused.webp',
-        alt: 'Hands-on Executive Leadership with training at our Academy Salon'
-    },
-]
-
-// FAQ Section
-let faqData = [
-    {
-        faqQuestion: "How does Kenneth's ensure client safety and maintain exceptional cleanliness standards throughout the salon?",
-        faqAnswer: "At Kenneth's, we exceed Ohio Cosmetology and Barber Board standards, implementing rigorous protocols that surpass legal requirements. Our commitment to excellence ensures every service and touchpoint in our salons delivers superior safety and cleanliness, consistently exceeding client expectations."
-    },
-    {
-        faqQuestion: "What is Kenneth's typical availability for scheduling appointments?",
-        faqAnswer: "Our efficient online booking system at our site allows 24/7 appointment scheduling via the BOOK NOW button. For personalized assistance, our booking specialists are available at 614-538-5800, Monday-Friday 8:00 am – 8:00 pm, and Saturdays 8:00 am – 4:30 pm, ensuring flexible options to suit your scheduling needs."
-    },
-    {
-        faqQuestion: "How does Kenneth's ensure a diverse, inclusive atmosphere that makes every client feel valued and at ease throughout their visit?",
-        faqAnswer: "At Kenneth's, we meticulously curate every aspect of the client experience to ensure universal comfort and inclusivity. Our salon and spa designs, coupled with comprehensive staff training, focus on creating a welcoming atmosphere that caters to diverse needs. We continuously refine our approach to maintain exceptional cleanliness, professionalism, and warmth, ensuring each visit is both memorable and inclusive for all our guests."
-    },
-    {
-        faqQuestion: "How does Kenneth's integrate cutting-edge innovations and advanced methodologies into its hair and spa services to deliver superior results?",
-        faqAnswer: "At Kenneth's, we integrate cutting-edge innovations in techniques, technology, and product formulations to deliver superior services. Our strong partnerships with industry leaders, manufacturers, and in-house experts ensure we stay at the forefront of beauty and wellness advancements. This collaborative approach allows us to consistently offer our clients the most advanced and effective treatments available in the market."
-    }
-];
-
-// JSON/LD Section
-
-let jsonLd =
-{
-    "@context": "https://schema.org",
-    "@graph": [
-        {
-            "@type": "BeautySalon",
-            "@id": "https://kenneths.com/locations/academy#beautysalon",
-            "name": "Kenneth's Academy Salon",
-            "image": {
-                "@type": "ImageObject",
-                "url": "https://kenneths.com/images/locations/academy-full.webp",
-                "width": "645",
-                "height": "430",
-                "caption": "Kenneth's Academy Hair Salon"
-            },
-            "logo": {
-                "@type": "ImageObject",
-                "url": "https://kenneths.com/logo.webp",
-                "width": "450",
-                "height": "566"
-            },
-            "url": "https://kenneths.com/locations/academy",
-            "description": "Premier Hair Salon Training Facility in Columbus, Ohio offering award-winning hair services, extensions, and hair treatments.",
-            "telephone": "+16145385800",
-            "address": {
-                "@type": "PostalAddress",
-                "streetAddress": "5151 Reed Rd Suite 110B",
-                "addressLocality": "Columbus",
-                "addressRegion": "OH",
-                "postalCode": "43220",
-                "addressCountry": "US"
-            },
-            "geo": {
-                "@type": "GeoCoordinates",
-                "latitude": 40.062877,
-                "longitude": -83.067722
-            },
-            "openingHours": ["Mo 08:00-19:30", "Tu-Fr 09:30-19:30", "Sa 08:30-16:00"],
-            "priceRange": "$$$",
-            "currenciesAccepted": "USD",
-            "paymentAccepted": "Cash, Credit Card",
-            "review": locationReviews.map(review => ({
-                "@type": "Review",
-                "author": {
-                    "@type": "Person",
-                    "name": filterAbbreviateName(review.reviewer)
-                },
-                "reviewRating": {
-                    "@type": "Rating",
-                    "ratingValue": review.rating.toString()
-                },
-                "reviewBody": review.reviewComment,
-                "datePublished": convertDateToApiString(new Date(review.createDttm))
-            })),
-            "aggregateRating": {
-                "@type": "AggregateRating",
-                "ratingValue": state.socialRating.rating,
-                "ratingCount": state.socialRating.reviews
-            },
-            "sameAs": [
-                "https://g.co/kgs/tQZuqVW"
-            ],
-            "parentOrganization": {
-                "@type": "Organization",
-                "@id": "https://kenneths.com/#organization"
-            }
-        },
-        {
-            "@type": "FAQPage",
-            "@id": "https://kenneths.com/locations/academy#faq",
-            "name": "Frequently Asked Questions",
-            "mainEntity": faqData.map(faq => ({
-                "@type": "Question",
-                "name": faq.faqQuestion,
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": faq.faqAnswer
-                }
-            }))
-        }
-
-    ]
-}
-
-// Only publish review markup when the reviews (and the overall rating line) are actually on the page
-const salonNode = jsonLd["@graph"][0]
-
-if (!locationReviews.length) {
-    delete salonNode.review
-}
-
-if (!locationReviews.length || !state.socialRating?.rating || !state.socialRating?.reviews) {
-    delete salonNode.aggregateRating
-}
-
-const jsonLDString = JSON.stringify(jsonLd)
-
-useHead({
-    title: 'Best Academy Hair Salon | Kenneth\'s Salons And Day Spas',
-    link: [
-        {
-            rel: 'canonical',
-            href: 'https://kenneths.com/locations/academy'
-        },
-        {
-            rel: 'preload',
-            href: '/images/locations/academy/academy-training-hair-salon.webp',
-            as: 'image'
-        }
-    ],
-    meta: [
-        {
-            name: 'description',
-            content:
-                'Come visit the best hair salon Academy, Kenneth\'s Salon and Day Spa! We\'ve got the skills to help you look great with color, glossing, extensions, and more.'
-        },
-
-        // Open Graph
-        {
-            property: 'og:type',
-            content: 'website'
-        },
-        {
-            property: 'og:title',
-            content: 'Best Academy Hair Salon | Kenneth\'s Salons And Day Spas'
-        },
-        {
-            property: 'og:description',
-            content:
-                'Come visit the best hair salon Academy, Kenneth\'s Salon and Day Spa! We\'ve got the skills to help you look great with color, glossing, extensions, and more.'
-        },
-        {
-            property: 'og:url',
-            content: 'https://kenneths.com/locations/academy'
-        },
-        {
-            property: 'og:image',
-            content: 'https://kenneths.com/images/locations/academy/academy-training-hair-salon.webp'
-        },
-        {
-            property: 'og:image:secure_url',
-            content: 'https://kenneths.com/images/locations/academy/academy-training-hair-salon.webp'
-        },
-        {
-            property: 'og:image:type',
-            content: 'image/webp'
-        },
-        {
-            property: 'og:image:alt',
-            content: "Kenneth's Academy training hair salon"
-        },
-        {
-            property: 'og:site_name',
-            content: "Kenneth's Hair Salons And Day Spas"
-        },
-        {
-            property: 'og:locale',
-            content: 'en_US'
-        },
-
-        // Twitter
-        {
-            name: 'twitter:card',
-            content: 'summary_large_image'
-        },
-        {
-            name: 'twitter:title',
-            content: 'Best Academy Hair Salon | Kenneth\'s Salons And Day Spas'
-        },
-        {
-            name: 'twitter:description',
-            content:
-                'Come visit the best hair salon Academy, Kenneth\'s Salon and Day Spa! We\'ve got the skills to help you look great with color, glossing, extensions, and more.'
-        },
-        {
-            name: 'twitter:image',
-            content: 'https://kenneths.com/images/locations/academy/academy-training-hair-salon.webp'
-        },
-        {
-            name: 'twitter:image:alt',
-            content: "Kenneth's Academy training hair salon"
-        }
-    ],
-    script: [
-        {
-            type: 'application/ld+json',
-            children: jsonLDString
-        }
-    ]
-})
-
 </script>
 
 <style scoped></style>
