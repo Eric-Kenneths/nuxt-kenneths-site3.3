@@ -157,9 +157,9 @@
 
 <script setup>
 
-import { appGlobal } from '~/composables/appGlobal';
+import { useLocationPageStore } from '~/stores/location/locationPageStore';
 
-const url = appGlobal.apiBaseUrl + '/Khsds/SocialRatings/GOOG';
+const locationPageStore = useLocationPageStore();
 
 const jsonLDString = JSON.stringify({
     "@context": "https://schema.org",
@@ -488,8 +488,14 @@ useHead({
     ]
 })
 
-const { data: socialRatings, error } = await useFetch(url, {
-    default: () => []
+// Ratings are extra detail: if Salon-API-10 is unavailable the list still renders, without stars.
+await useAsyncData('location-ratings', async () => {
+    try {
+        await locationPageStore.loadLocationRatings();
+    } catch {
+        // The store keeps the message; ratings stay empty.
+    }
+    return true;
 });
 
 const locations = [
@@ -665,13 +671,13 @@ const locations = [
     }
 ];
 
-socialRatings.value.forEach(sr => {
+locationPageStore.ratings.forEach(sr => {
     if (sr.locationCode !== 'AT') {
         for (const loca of locations) {
             if (loca.locationCode === sr.locationCode) {
                 loca.rating = sr.rating;
                 loca.reviews = sr.reviews;
-                loca.socialUrl = sr.socialUrl;
+                loca.socialUrl = sr.reviewUrl;
             }
         }
     }

@@ -5,6 +5,8 @@ export const useLocationPageStore = defineStore('locationPage', {
   state: () => ({
     // Location page by route name, e.g. { polaris: { ... } }
     pages: {},
+    // Google ratings for the locations list page: [{ locationCode, rating, reviews, reviewUrl }]
+    ratings: [],
     loading: false,
     errorMessage: '',
   }),
@@ -24,6 +26,19 @@ export const useLocationPageStore = defineStore('locationPage', {
         throw error
       } finally {
         this.loading = false
+      }
+    },
+
+    async loadLocationRatings() {
+      const repo = locationPageRepo()
+
+      this.errorMessage = ''
+      try {
+        this.ratings = (await repo.getLocationRatings()) ?? []
+        return this.ratings
+      } catch (error) {
+        this.errorMessage = error.message
+        throw error
       }
     },
   },

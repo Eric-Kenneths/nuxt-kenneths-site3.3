@@ -29,4 +29,4 @@ These look like removal targets but retail still uses them:
 
 ## Reviews
 
-Location and Academy pages read their content, rating, reviews and team from Salon-API-10 (`Website/Locations/{route}`, `website.Location*` tables). Stylist profiles use Salon-API-10 too. The locations index page still reads ratings from the legacy API, and the technicians-at-other-locations popup still calls it.
+Location and Academy pages read their content, rating, reviews and team from Salon-API-10 (`Website/Locations/{route}`, `website.Location*` tables). Stylist profiles use Salon-API-10 too. The locations index page reads ratings from Salon-API-10 too (`Website/LocationRatings`, from `marketing.SocialRating`). The technicians-at-other-locations popup still calls the legacy API.

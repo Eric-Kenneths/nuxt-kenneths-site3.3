@@ -15,5 +15,15 @@ export function locationPageRepo() {
     )
   }
 
-  return { getLocationPage }
+  // Google rating and review count for every location, for the locations list page.
+  // Returns [{ locationCode, rating, reviews, reviewUrl }].
+  async function getLocationRatings() {
+    return await apiRequest(
+      `${baseUrl}/LocationRatings`,
+      { method: 'GET' },
+      'locationPageRepo.getLocationRatings',
+    )
+  }
+
+  return { getLocationPage, getLocationRatings }
 }
