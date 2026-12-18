@@ -10,7 +10,7 @@ export function geoStackPageRepo() {
     return await apiRequest(`${baseUrl}/GeoStackPages`, { method: 'GET' }, 'geoStackPageRepo.getGeoStackPages')
   }
 
-  // Returns { geoStackPage, location, gmbUrl, locationRoute }. Unknown routes answer 404.
+  // Returns { geoStackPage, location, gmbUrl, locationRoute, locationServices }. Unknown routes answer 404.
   async function getGeoStackPage(pointOfInterestRoute) {
     return await apiRequest(
       `${baseUrl}/GeoStackPage/PointOfInterestRoute/${encodeURIComponent(String(pointOfInterestRoute).trim())}`,

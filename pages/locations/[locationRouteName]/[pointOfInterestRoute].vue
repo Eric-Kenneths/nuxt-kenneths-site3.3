@@ -119,8 +119,8 @@ const state = reactive({
     updatedHtml: ''
 });
 
-// Page, center and Google Business details come from Salon-API-10. Salon's center has no
-// extendedDescription or service flags yet, so those still come from the legacy location record.
+// Page, center, service flags and Google Business details come from Salon-API-10. Salon's center has no
+// extendedDescription yet, so that still comes from the legacy location record.
 const geoStackPageStore = useGeoStackPageStore();
 
 const { data: geoLookup } = await useAsyncData('geo-stack-' + pointOfInterestRoute, async () => {
@@ -151,19 +151,22 @@ if (geoStack) {
     state.geoStackPage = geoStack.geoStackPage ?? {};
     state.location = {
         address: [center?.address1, center?.address2].filter(Boolean).join(', '),
-        cityState: center ? `${center.city}, ${center.state}` : '',
+        // The Services Available list switches to the Academy layout on the AT location code.
+        locationCode: center?.centerCode?.trim() ?? '',
+        cityState: center ? `${center.city}, ${center.state} ${center.zipcode ?? ''}`.trim() : '',
         extendedDescription: legacyLocation?.extendedDescription ?? center?.displayName ?? ''
     };
-    // Same mapping the legacy GeoStackPage endpoint used to build its service flags
+    // Services offered at the page's location (website.Location). A location without a page row has none.
+    const services = geoStack.locationServices ?? {};
     state.locationService = {
-        hair: !!legacyLocation?.hasStylist,
-        facials: !!legacyLocation?.hasEsthetician,
-        waxings: !!legacyLocation?.hasWaxologist,
-        makeup: !!legacyLocation?.hasEsthetician,
-        nails: !!legacyLocation?.hasNailTech,
-        browLash: !!legacyLocation?.hasEsthetician,
-        massage: !!legacyLocation?.hasTherapist,
-        spaBar: !!legacyLocation?.hasBar
+        hair: !!services.hair,
+        facials: !!services.facials,
+        waxings: !!services.waxings,
+        makeup: !!services.makeup,
+        nails: !!services.nails,
+        browLash: !!services.browLash,
+        massage: !!services.massage,
+        spaBar: !!services.spaBar
     };
     state.gmbUrl = geoStack.gmbUrl ?? '';
     state.locationRoute = geoStack.locationRoute ?? '';

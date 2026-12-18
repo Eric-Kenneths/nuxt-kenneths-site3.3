@@ -5,9 +5,9 @@ import { legacyLocationRepo } from '@/repositories/legacyLocationRepo'
 export const useGeoStackPageStore = defineStore('geoStackPage', {
   state: () => ({
     pages: [],
-    // { geoStackPage, location, gmbUrl, locationRoute } from Salon-API-10
+    // { geoStackPage, location, gmbUrl, locationRoute, locationServices } from Salon-API-10
     page: null,
-    // Legacy location record: extendedDescription and the service flags, which Salon's center lacks.
+    // Legacy location record: only extendedDescription is still read from it, which Salon's center lacks.
     legacyLocation: null,
     loading: false,
     errorMessage: '',
