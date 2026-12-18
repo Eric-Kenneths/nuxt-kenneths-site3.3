@@ -119,8 +119,7 @@ const state = reactive({
     updatedHtml: ''
 });
 
-// Page, center, service flags and Google Business details come from Salon-API-10. Salon's center has no
-// extendedDescription yet, so that still comes from the legacy location record.
+// Page, center, display name, service flags and Google Business details all come from Salon-API-10.
 const geoStackPageStore = useGeoStackPageStore();
 
 const { data: geoLookup } = await useAsyncData('geo-stack-' + pointOfInterestRoute, async () => {
@@ -146,7 +145,6 @@ if (geoLookup.value?.notFound || !geoStack?.geoStackPage?.title) {
 
 if (geoStack) {
     const center = geoStack.location;
-    const legacyLocation = geoStackPageStore.legacyLocation;
 
     state.geoStackPage = geoStack.geoStackPage ?? {};
     state.location = {
@@ -154,7 +152,7 @@ if (geoStack) {
         // The Services Available list switches to the Academy layout on the AT location code.
         locationCode: center?.centerCode?.trim() ?? '',
         cityState: center ? `${center.city}, ${center.state} ${center.zipcode ?? ''}`.trim() : '',
-        extendedDescription: legacyLocation?.extendedDescription ?? center?.displayName ?? ''
+        extendedDescription: geoStack.extendedDescription ?? center?.displayName ?? ''
     };
     // Services offered at the page's location (website.Location). A location without a page row has none.
     const services = geoStack.locationServices ?? {};
