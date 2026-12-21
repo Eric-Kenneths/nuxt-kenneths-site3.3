@@ -27,7 +27,7 @@ Read the numbered files in `docs/ai/` in order before suggesting code changes, a
 
 - `Salon-API-10` — the new ASP.NET Core backend this site is moving to. Read its `CLAUDE.md` and `docs/ai/` before any backend work. Schema scripts live in `docs/ai/database/`.
 - `kenfo4` — the internal Vue admin app. It is the pattern reference for repositories, stores, filters and the PrimeVue preset. **Read-only: never modify files in kenfo4.**
-- `Kenneths-API-9` — the legacy API. Retail, the hair quiz, pricing grids and (until moved) reviews still use it.
+- `Kenneths-API-9` — the legacy API. Retail, the hair quiz, pricing grids, services, the team list and the RSS feed still use it. Reviews and ratings now come from Salon-API-10.
 
 Do not edit backend or reference projects from this repository unless the user explicitly asks and the project was added with `--add-dir`.
 
