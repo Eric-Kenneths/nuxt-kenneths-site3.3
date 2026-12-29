@@ -35,15 +35,15 @@
                 <a :href="getProfileUrl(employee)">
                     <img class="h-45 w-40 md:h-90 md:w-80 object-cover" :loading="getImageLoading(id)"
                         :fetchpriority="getImageFetchPriority(id)" decoding="async" :src="getEmployeeImageSrc(employee)"
-                        :alt="employee.emalias || ''" />
+                        :alt="employee.nickName || ''" />
                 </a>
-                <h3 class="text-lg md:text-xl uppercase mt-3">{{ employee.emalias }}</h3>
-                <p>{{ employee.technicianTypeDescription }}</p>
+                <h3 class="text-lg md:text-xl uppercase mt-3">{{ employee.nickName }}</h3>
+                <p>{{ employee.title }}</p>
                 <div class="text-sm md:text-base h-10">{{ employee.locationDescription }}</div>
 
                 <a :href="getProfileUrl(employee)"
                     class="mt-2 px-3 md:px-5 py-2 lg:ml-0 text-sm md:text-base cursor-pointer rounded-3xl bg-primary-100 text-primary-900 hover:bg-primary-emphasis border border-primary-500 whitespace-nowrap">
-                    Learn More About {{ employee.emalias }}
+                    Learn More About {{ employee.nickName }}
                 </a>
             </div>
         </div>
@@ -72,14 +72,11 @@
                 <!-- <a :href="getProfileUrl(employee)"> -->
                 <img class="h-45 w-40 md:h-90 md:w-80 object-cover" :loading="getImageLoading(id)"
                     :fetchpriority="getImageFetchPriority(id)" decoding="async" :src="getEmployeeImageSrc(employee)"
-                    :alt="employee.emalias || ''" />
+                    :alt="employee.nickName || ''" />
                 <!-- </a> -->
-                <h3 class="text-lg md:text-xl uppercase mt-3">{{ employee.emalias }}</h3>
+                <h3 class="text-lg md:text-xl uppercase mt-3">{{ employee.nickName }}</h3>
 
-                <p v-if="employee.employeeCode === '205048'">Director of Spa Education</p>
-                <p v-else-if="employee.employeeCode === '206064'">Director of Nail Education</p>
-                <p v-else-if="employee.employeeCode === '218040'">Academy Education Director</p>
-                <p v-else>{{ employee.positionDescription }}</p>
+                <p>{{ employee.title }}</p>
             </div>
         </div>
 
@@ -97,10 +94,16 @@
 import { computed, ref } from 'vue';
 import InputText from '@/volt/InputText.vue';
 
+// Both lists come from the Our Team page (Salon-API-10 TeamMembers). Each item is
+// { employeeCode, nickName, title, locationCode, locationDescription, citySlug, photoName }.
 const props = defineProps({
-    employees: {
-        type: Object,
-        default: () => ({})
+    teamMembers: {
+        type: Array,
+        default: () => []
+    },
+    leadership: {
+        type: Array,
+        default: () => []
     }
 });
 
@@ -144,20 +147,10 @@ function safeSlugPart(value) {
 }
 
 function getProfileUrl(employee) {
-    return `/our-team/profile/${safeSlugPart(employee?.city)}/${safeSlugPart(employee?.emalias)}`;
+    return `/our-team/profile/${safeSlugPart(employee?.citySlug)}/${safeSlugPart(employee?.nickName)}`;
 }
 
-const technicians = computed(() => {
-    return Array.isArray(props.employees?.technicians)
-        ? props.employees.technicians
-        : [];
-});
-
-const leadership = computed(() => {
-    return Array.isArray(props.employees?.leaderShip)
-        ? props.employees.leaderShip
-        : [];
-});
+const technicians = computed(() => props.teamMembers);
 
 const filteredTechnicians = computed(() => {
     const term = searchTerm.value.trim().toLowerCase();
@@ -165,8 +158,8 @@ const filteredTechnicians = computed(() => {
     if (!term) return technicians.value;
 
     return technicians.value.filter(t =>
-        typeof t?.emalias === 'string' &&
-        t.emalias.toLowerCase().startsWith(term)
+        typeof t?.nickName === 'string' &&
+        t.nickName.toLowerCase().startsWith(term)
     );
 });
 

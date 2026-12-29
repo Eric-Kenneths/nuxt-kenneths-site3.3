@@ -70,8 +70,8 @@ async function fetchJson(apiBase: string, path: string): Promise<any> {
   return response.json();
 }
 
-// apiBase is Kenneths-API-9 (retail, staff); salonApiBase is Salon-API-10 (blog, geo stack and
-// supporting stack pages).
+// apiBase is Kenneths-API-9 (retail products only); salonApiBase is Salon-API-10 (blog, geo stack,
+// supporting stack pages and team member profiles).
 async function buildEntries(apiBase: string, salonApiBase: string): Promise<UrlEntry[]> {
   const entries: UrlEntry[] = [];
 
@@ -169,12 +169,16 @@ async function buildEntries(apiBase: string, salonApiBase: string): Promise<UrlE
     }
   }
 
-  // ---- Staff profiles ----
-  const technicianPositionIds = new Set([26, 33, 34, 35, 43]);
-  const employeeResponse = await fetchJson(apiBase, '/employees/SocialMedia/ForWeb/AL');
-  for (const employee of employeeResponse?.listSocialMediaByLocationForWebViewModels ?? []) {
-    if (employee?.city && employee?.emalias && technicianPositionIds.has(employee.positionId)) {
-      add(`/our-team/profile/${employee.city}/${String(employee.emalias).toLowerCase()}`, '0.85');
+  // ---- Team member profiles ----
+  // Same list the Our Team page links from (published team members; leadership has no profile
+  // page). The slug is built the way components/company-team.vue builds its links.
+  const teamResponse = await fetchJson(salonApiBase, '/Marketing/TeamMembers');
+  for (const member of Array.isArray(teamResponse?.teamMembers) ? teamResponse.teamMembers : []) {
+    const city = String(member?.citySlug ?? '').trim().toLowerCase();
+    const alias = String(member?.nickName ?? '').trim().toLowerCase().replace(/\s+/g, '-');
+
+    if (city && alias) {
+      add(`/our-team/profile/${city}/${alias}`, '0.85');
     }
   }
 

@@ -62,26 +62,16 @@
 
     <quiz-section />
 
-    <company-team :employees="state.employees" />
+    <company-team :team-members="teamMemberListStore.teamMembers" :leadership="teamMemberListStore.leadership" />
 
     <book-section />
 </template>
 
 <script setup>
-import { appGlobal } from '~/composables/appGlobal'
-import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useTeamMemberListStore } from '@/stores/team/teamMemberListStore'
 
 const { setLastPageB4Profile } = useLocalStorage();
-
-const state = reactive({
-    employees: {
-        technicians: [],
-        leaderShip: []
-    },
-    socialRating: {},
-    location: {}
-});
 
 const router = useRouter();
 
@@ -89,83 +79,22 @@ if (import.meta.client) {
     setLastPageB4Profile(router.currentRoute.value.fullPath);
 }
 
-const url = appGlobal.apiBaseUrl + '/employees/SocialMedia/ForWeb/AL';
+// Team members and leadership come from Salon-API-10 and render on the server. If the API is down
+// the page fails with a 5xx rather than rendering an empty team with a 200.
+const teamMemberListStore = useTeamMemberListStore();
 
-const { data: employeeList, error } = await useFetch(url, {
-    default: () => ({
-        listSocialMediaByLocationForWebViewModels: []
-    })
+const { error } = await useAsyncData('our-team', async () => {
+    await teamMemberListStore.loadTeamMembers();
+    return true;
 });
 
-function stripVolatileTeamPhotoQuery(urlValue) {
-    if (typeof urlValue !== 'string') {
-        return urlValue;
-    }
-
-    if (!urlValue.includes('/static/team-photo/')) {
-        return urlValue;
-    }
-
-    return urlValue.replace(/\?.*$/, '');
+if (error.value) {
+    throw createError({
+        statusCode: 502,
+        statusMessage: 'The team list is temporarily unavailable.',
+        fatal: true
+    });
 }
-
-function normalizeStrings(value) {
-    if (typeof value === 'string') {
-        return stripVolatileTeamPhotoQuery(value);
-    }
-
-    if (Array.isArray(value)) {
-        return value.map(normalizeStrings);
-    }
-
-    if (value && typeof value === 'object') {
-        return Object.fromEntries(
-            Object.entries(value).map(([key, nestedValue]) => [key, normalizeStrings(nestedValue)])
-        );
-    }
-
-    return value;
-}
-
-const normalizedEmployees = computed(() => {
-    const list = employeeList.value?.listSocialMediaByLocationForWebViewModels ?? [];
-    return list.map((employee) => normalizeStrings(employee));
-});
-
-state.employees.technicians = normalizedEmployees.value.filter(employee =>
-    employee.positionId === 26 ||
-    employee.positionId === 33 ||
-    employee.positionId === 34 ||
-    employee.positionId === 35 ||
-    employee.positionId === 43
-);
-
-state.employees.leaderShip = normalizedEmployees.value.filter(employee =>
-    employee.employeeCode === '218040' ||
-    employee.employeeCode === '206064' ||
-    employee.employeeCode === '205048' ||
-    employee.positionId === 1 ||
-    employee.positionId === 3 ||
-    employee.positionId === 4 ||
-    employee.positionId === 5 ||
-    employee.positionId === 10 ||
-    employee.positionId === 12 ||
-    employee.positionId === 14 ||
-    employee.positionId === 16 ||
-    employee.positionId === 18 ||
-    employee.positionId === 19 ||
-    employee.positionId === 20 ||
-    employee.positionId === 24 ||
-    employee.positionId === 37 ||
-    employee.positionId === 44 ||
-    employee.positionId === 48 ||
-    employee.positionId === 113000002 ||
-    employee.positionId === 113000003 ||
-    employee.positionId === 113000006 ||
-    employee.positionId === 113000007 ||
-    employee.positionId === 113000012 ||
-    employee.positionId === 113000014
-);
 
 useHead({
     title: 'Hair Salon & Spa Columbus OH | Our Team at Kenneth\'s',

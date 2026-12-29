@@ -5,6 +5,17 @@ export function teamMemberRepo() {
   const config = useRuntimeConfig()
   const baseUrl = `${config.public.salonApiBaseUrl}/Marketing`
 
+  // The Our Team page: { teamMembers: [...], leadership: [...] }. Each item is
+  // { employeeCode, nickName, title, locationCode, locationDescription, citySlug, photoName };
+  // photoName is never empty (the API supplies the placeholder). Leadership has no profile page.
+  async function getTeamMembers() {
+    return await apiRequest(
+      `${baseUrl}/TeamMembers`,
+      { method: 'GET' },
+      'teamMemberRepo.getTeamMembers',
+    )
+  }
+
   // Returns { employeeCode, nickName, technicianTypeDescription, photoName, instagramUserName,
   // locationCode, locationDescription, bioDescription, ownershipInActionText, htmlReview,
   // htmlTitle, htmlMetaDescription }. An unknown location or alias answers 404.
@@ -26,5 +37,5 @@ export function teamMemberRepo() {
     )
   }
 
-  return { getProfile, getReviews }
+  return { getTeamMembers, getProfile, getReviews }
 }

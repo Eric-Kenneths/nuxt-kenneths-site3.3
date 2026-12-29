@@ -78,16 +78,19 @@
                     </p>
                 </section>
 
-                <GoldLine />
+                <!-- A profile can be published before marketing has written the bio: no empty About section. -->
+                <template v-if="technician.bioDescription">
+                    <GoldLine />
 
-                <section aria-labelledby="about-heading">
-                    <h2 id="about-heading" class="text-xl md:text-3xl uppercase">
-                        About
-                    </h2>
-                    <p class="text-lg md:text-xl" itemprop="description">
-                        {{ technician.bioDescription }}
-                    </p>
-                </section>
+                    <section aria-labelledby="about-heading">
+                        <h2 id="about-heading" class="text-xl md:text-3xl uppercase">
+                            About
+                        </h2>
+                        <p class="text-lg md:text-xl" itemprop="description">
+                            {{ technician.bioDescription }}
+                        </p>
+                    </section>
+                </template>
 
                 <template v-if="technicianReviews.length">
                     <GoldLine />
@@ -172,7 +175,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { appGlobal } from '~/composables/appGlobal';
+import { useLocationPageStore } from '~/stores/location/locationPageStore';
 import { useLocalStorage } from '~/composables/useLocalStorage';
 import { useTeamMemberProfileStore } from '~/stores/team/teamMemberProfileStore';
 
@@ -296,19 +299,29 @@ if (profileLookup.value?.notFound || !technician.value.emalias) {
     throwError(404, `Technician profile "${alias.value}" not found`);
 }
 
-const locationUrl = computed(() =>
-    appGlobal.apiBaseUrl + '/employees/SocialMedia/ForWeb/' + locationParam.value
+// Address, map position and Google profile come from the Salon-API-10 location page. The page
+// route name is the profile URL's location segment, except Lewis Center, whose salon is the
+// Polaris location page. The lookup is optional: without it the page just leaves the address and
+// geo data out of its JSON-LD.
+const locationPageStore = useLocationPageStore();
+const locationRouteName = computed(() =>
+    location.value === 'lewis-center' ? 'polaris' : location.value
 );
 
-const { data: employeeList, error: locationError } = await useFetch(locationUrl, {
-    default: () => ({
-        locationAddressViewModel: {}
-    })
+await useAsyncData(`team-member-location-${locationRouteName.value}`, async () => {
+    try {
+        state.location = await locationPageStore.loadLocationPage(locationRouteName.value);
+    } catch (error) {
+        state.location = {};
+    }
+    return true;
 });
 
-if (employeeList.value) {
-    state.location = employeeList.value.locationAddressViewModel || {};
-}
+// The street line without the notice that may sit above it (the address text holds a line break).
+const streetAddress = computed(() => {
+    const lines = normalizeText(state.location?.address).split(/\r?\n/).filter(Boolean);
+    return lines.length ? lines[lines.length - 1].trim() : '';
+});
 
 // Drop any row missing real content (e.g. a star-only Google review with no
 // written text, or no reviewer name) before it ever reaches the slider or the
@@ -380,14 +393,14 @@ const locationImageUrl = computed(() => {
 });
 
 const salonName = computed(() => {
-    return state.location?.locationHero?.header1
-        ? `Kenneth's Hair Salon and Day Spa - ${state.location.locationHero.header1}`
+    return state.location?.header1
+        ? `Kenneth's Hair Salon and Day Spa - ${state.location.header1}`
         : (technician.value.locationDescription || "Kenneth's Hair Salon and Day Spa");
 });
 
 const salonDescription = computed(() => {
-    return state.location?.locationHero?.header1
-        ? `Discover the ultimate relaxation and beauty destination at Kenneth's, the leading ${state.location.locationHero.header1} hair salon and day spa. Book your appointment today!`
+    return state.location?.header1
+        ? `Discover the ultimate relaxation and beauty destination at Kenneth's, the leading ${state.location.header1} hair salon and day spa. Book your appointment today!`
         : technician.value.htmlMetaDescription;
 });
 
@@ -430,8 +443,8 @@ const jsonLDString = computed(() => {
                     "url": locationImageUrl.value,
                     "width": "645",
                     "height": "430",
-                    "caption": state.location?.locationHero?.header1
-                        ? `Kenneth's ${state.location.locationHero.header1} Hair Salon Stylist Stations`
+                    "caption": state.location?.header1
+                        ? `Kenneth's ${state.location.header1} Hair Salon Stylist Stations`
                         : salonName.value
                 },
                 "logo": {
@@ -443,10 +456,10 @@ const jsonLDString = computed(() => {
                 "url": `https://kenneths.com/locations/${location.value}`,
                 "description": salonDescription.value,
                 "telephone": "1-614-538-5800",
-                "address": state.location.address
+                "address": streetAddress.value
                     ? {
                         "@type": "PostalAddress",
-                        "streetAddress": state.location.address,
+                        "streetAddress": streetAddress.value,
                         "addressLocality": state.location.city,
                         "addressRegion": state.location.state,
                         "postalCode": state.location.zipCode,
@@ -464,8 +477,8 @@ const jsonLDString = computed(() => {
                 "priceRange": "$$$",
                 "currenciesAccepted": "USD",
                 "paymentAccepted": "Cash, Credit Card",
-                "sameAs": state.location?.gbpSameAs
-                    ? [`https://${state.location.gbpSameAs}`]
+                "sameAs": state.location?.googleProfileUrl
+                    ? [state.location.googleProfileUrl]
                     : undefined,
                 "parentOrganization": {
                     "@id": orgId
@@ -501,7 +514,7 @@ const jsonLDString = computed(() => {
                 "@type": "Person",
                 "@id": personId,
                 "name": technician.value.emalias,
-                "description": technician.value.bioDescription,
+                "description": technician.value.bioDescription || undefined,
                 "jobTitle": technician.value.technicianTypeDescription,
                 "image": technicianImageUrl.value || undefined,
                 "url": canonicalUrl,
